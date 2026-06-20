@@ -1,21 +1,39 @@
-import { createBrowserRouter, type RouteObject } from "react-router";
+import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 
 import { RequireAuth } from "@/auth/require-auth";
 import { AdminLayout } from "@/layouts/admin-layout";
+import { AuthLayout } from "@/layouts/auth-layout";
 import { RootLayout } from "@/layouts/root-layout";
 import { AdminUserDetailPage } from "@/routes/admin/admin-user-detail-page";
 import { AdminUsersPage } from "@/routes/admin/admin-users-page";
-import { HomePage } from "@/routes/home-page";
 import { LoginPage } from "@/routes/login-page";
 import { NotFoundPage } from "@/routes/not-found-page";
+import { PostCreatePage } from "@/routes/posts/post-create-page";
+import { PostDetailPage } from "@/routes/posts/post-detail-page";
+import { PostEditPage } from "@/routes/posts/post-edit-page";
+import { PostsPage } from "@/routes/posts/posts-page";
+import { ProfilePage } from "@/routes/profile/profile-page";
+import { RegisterPage } from "@/routes/register-page";
 import { RouteError } from "@/routes/route-error";
 
 export const routes = [
+  // ── Auth routes (guest only) ──────────────────────────────
   {
-    path: "/login",
-    element: <LoginPage />,
+    element: <AuthLayout />,
     errorElement: <RouteError />,
+    children: [
+      {
+        path: "/login",
+        element: <LoginPage />,
+      },
+      {
+        path: "/register",
+        element: <RegisterPage />,
+      },
+    ],
   },
+
+  // ── Protected routes ──────────────────────────────────────
   {
     path: "/",
     element: <RootLayout />,
@@ -23,7 +41,20 @@ export const routes = [
     children: [
       {
         index: true,
-        element: <HomePage />,
+        element: <Navigate to="/posts" replace />,
+      },
+      {
+        path: "posts",
+        children: [
+          { index: true, element: <PostsPage /> },
+          { path: "new", element: <PostCreatePage /> },
+          { path: ":id", element: <PostDetailPage /> },
+          { path: ":id/edit", element: <PostEditPage /> },
+        ],
+      },
+      {
+        path: "profile",
+        element: <ProfilePage />,
       },
       {
         path: "admin",
