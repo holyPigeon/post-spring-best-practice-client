@@ -1,4 +1,5 @@
-import { type ReactNode } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -24,49 +25,69 @@ export function ConfirmDialog({
   onCancel,
   dangerous = false,
 }: ConfirmDialogProps) {
-  if (!open) return null;
+  const confirmButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (open) {
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+      return;
+    }
+
+    const restoreTarget = previousFocusRef.current;
+    previousFocusRef.current = null;
+    window.setTimeout(() => restoreTarget?.focus(), 0);
+  }, [open]);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center"
+    <Dialog.Root
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onCancel();
+      }}
     >
-      {/* Scrim */}
-      <div
-        className="absolute inset-0 bg-black/50"
-        onClick={onCancel}
-        aria-hidden="true"
-      />
-
-      {/* Panel */}
-      <div className="bg-surface relative z-10 mx-4 w-full max-w-[360px] rounded-2xl p-7 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
-        <h2
-          id="dialog-title"
-          className="text-content-primary text-[17px] font-bold"
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[var(--z-modal)] bg-black/50" />
+        <Dialog.Content
+          className="bg-surface fixed top-1/2 left-1/2 z-[var(--z-modal)] mx-4 w-[calc(100vw-2rem)] max-w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-2xl p-7 shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            confirmButtonRef.current?.focus();
+          }}
         >
-          {title}
-        </h2>
-        {description && (
-          <p className="text-content-secondary mt-2 text-[14px] leading-relaxed">
-            {description}
-          </p>
-        )}
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button variant="secondary" size="md" onClick={onCancel}>
-            {cancelLabel}
-          </Button>
-          <Button
-            variant={dangerous ? "danger" : "primary"}
-            size="md"
-            onClick={onConfirm}
-            className="w-full sm:w-auto"
-          >
-            {confirmLabel}
-          </Button>
-        </div>
-      </div>
-    </div>
+          <Dialog.Title asChild>
+            <h2 className="text-content-primary text-[17px] font-bold">
+              {title}
+            </h2>
+          </Dialog.Title>
+          {description && (
+            <Dialog.Description asChild>
+              <p className="text-content-secondary mt-2 text-[14px] leading-relaxed">
+                {description}
+              </p>
+            </Dialog.Description>
+          )}
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Dialog.Close asChild>
+              <Button variant="secondary" size="md">
+                {cancelLabel}
+              </Button>
+            </Dialog.Close>
+            <Button
+              ref={confirmButtonRef}
+              variant={dangerous ? "danger" : "primary"}
+              size="md"
+              onClick={onConfirm}
+              className="w-full sm:w-auto"
+            >
+              {confirmLabel}
+            </Button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
