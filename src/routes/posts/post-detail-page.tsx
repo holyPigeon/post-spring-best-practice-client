@@ -37,8 +37,6 @@ export function PostDetailPage() {
   const likePost = useLikePostMutation();
 
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  // 서버 단건 조회 응답에는 좋아요 여부가 없어 클릭 시점부터 로컬로 추적합니다.
-  const [liked, setLiked] = useState(false);
 
   if (!id || isNaN(postId)) return <Navigate to="/posts" replace />;
 
@@ -52,7 +50,7 @@ export function PostDetailPage() {
 
   if (isError || !post) {
     return (
-      <div className="rounded-2xl border-0 bg-[#FEEBEC] p-6 text-center">
+      <div className="bg-danger-soft rounded-2xl border-0 p-6 text-center">
         <p className="text-danger text-[14px] font-semibold">
           {error?.message ?? "게시글을 찾을 수 없어요."}
         </p>
@@ -66,14 +64,11 @@ export function PostDetailPage() {
   // 작성자와 현재 사용자가 동일한지 확인 (닉네임 기반 비교)
   const isAuthor = me?.nickname === post.author;
 
-  function handleLike() {
+  function handleLike(liked: boolean) {
     likePost.mutate(
       { postId, liked },
       {
-        onSuccess: (result) => setLiked(result.liked),
         onError: (err) => {
-          // 이미 좋아요한 상태(409 등)면 좋아요 상태로 맞춰 다시 시도할 수 있게 합니다.
-          if (!liked) setLiked(true);
           toast(err.message ?? "좋아요 처리에 실패했어요.", "error");
         },
       },
@@ -95,97 +90,96 @@ export function PostDetailPage() {
 
   return (
     <>
-      <article className="space-y-6">
-        {/* Back */}
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
-          <Link to="/posts">
-            <ArrowLeft aria-hidden className="size-4" />
-            게시판으로
-          </Link>
-        </Button>
+      <div className="space-y-8">
+        <article className="space-y-5">
+          {/* Back */}
+          <Button asChild variant="ghost" size="md" className="-ml-3">
+            <Link to="/posts">
+              <ArrowLeft aria-hidden className="size-4" />
+              게시판으로
+            </Link>
+          </Button>
 
-        {/* Post */}
-        <div className="bg-surface rounded-2xl">
-          {/* Header */}
-          <div className="border-border-subtle border-b p-8">
-            <h1 className="text-content-primary text-[32px] leading-[1.3] font-bold tracking-tight">
-              {post.title}
-            </h1>
+          {/* Post */}
+          <div className="bg-surface rounded-2xl p-6 sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="text-content-primary min-w-0 text-[32px] leading-[1.3] font-bold tracking-tight text-pretty">
+                {post.title}
+              </h1>
+              {isAuthor && (
+                <div className="flex shrink-0 gap-2">
+                  <Button asChild variant="secondary" size="sm">
+                    <Link to={`/posts/${post.id}/edit`}>
+                      <Pencil aria-hidden className="size-3.5" />
+                      수정
+                    </Link>
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => setShowDeleteDialog(true)}
+                    disabled={deletePost.isPending}
+                  >
+                    {deletePost.isPending ? (
+                      <Spinner className="size-3.5" />
+                    ) : (
+                      <Trash2 aria-hidden className="size-3.5" />
+                    )}
+                    삭제
+                  </Button>
+                </div>
+              )}
+            </div>
 
             {/* Meta */}
-            <div className="text-content-tertiary mt-4 flex flex-wrap items-center gap-2 text-[14px]">
-              <span className="text-content-secondary font-semibold">
-                {post.author}
+            <div className="text-content-secondary mt-3 flex flex-wrap items-center gap-2 text-[14px]">
+              <span className="font-semibold">{post.author}</span>
+              <span aria-hidden className="text-content-tertiary">
+                ·
               </span>
-              <span aria-hidden>·</span>
               <span>{formatDate(post.createdAt)}</span>
               {post.updatedAt !== post.createdAt && (
                 <>
-                  <span aria-hidden>·</span>
+                  <span aria-hidden className="text-content-tertiary">
+                    ·
+                  </span>
                   <span>수정 {formatDate(post.updatedAt)}</span>
                 </>
               )}
             </div>
 
-            {/* Actions */}
-            {isAuthor && (
-              <div className="mt-5 flex gap-2">
-                <Button asChild variant="secondary" size="sm">
-                  <Link to={`/posts/${post.id}/edit`}>
-                    <Pencil aria-hidden className="size-3.5" />
-                    수정
-                  </Link>
-                </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => setShowDeleteDialog(true)}
-                  disabled={deletePost.isPending}
-                >
-                  {deletePost.isPending ? (
-                    <Spinner className="size-3.5" />
-                  ) : (
-                    <Trash2 aria-hidden className="size-3.5" />
-                  )}
-                  삭제
-                </Button>
-              </div>
-            )}
-          </div>
-
-          {/* Content */}
-          <div className="p-8">
-            <p className="text-content-primary text-[16px] leading-[1.8] whitespace-pre-wrap">
+            {/* Content */}
+            <p className="text-content-primary mt-8 max-w-prose text-[16px] leading-[1.8] whitespace-pre-wrap">
               {post.content}
             </p>
-          </div>
 
-          {/* Like */}
-          <div className="border-border-subtle flex justify-center border-t p-8">
-            <button
-              type="button"
-              onClick={handleLike}
-              disabled={likePost.isPending}
-              aria-pressed={liked}
-              aria-label={liked ? "좋아요 취소" : "좋아요"}
-              className={cn(
-                "focus-visible:ring-brand-500/20 flex items-center gap-2 rounded-full px-6 py-2.5 text-[15px] font-semibold transition-colors focus-visible:ring-4 focus-visible:outline-none disabled:opacity-60",
-                liked
-                  ? "text-danger bg-[#FEEBEC]"
-                  : "bg-surface-muted text-content-secondary hover:bg-surface-muted/70",
-              )}
-            >
-              <Heart
-                aria-hidden
-                className={cn("size-5", liked && "fill-current")}
-              />
-              {post.likeCount}
-            </button>
+            {/* Like */}
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => handleLike(post.liked)}
+                disabled={likePost.isPending}
+                aria-pressed={post.liked}
+                aria-label={post.liked ? "좋아요 취소" : "좋아요"}
+                className={cn(
+                  "focus-visible:ring-brand-500/20 inline-flex items-center gap-2 rounded-full px-5 py-2 text-[15px] font-semibold transition-colors focus-visible:ring-4 focus-visible:outline-none disabled:opacity-60",
+                  post.liked
+                    ? "bg-like-soft text-like"
+                    : "bg-surface-muted text-content-secondary hover:bg-surface-hover",
+                )}
+              >
+                <Heart
+                  aria-hidden
+                  className={cn("size-5", post.liked && "fill-current")}
+                />
+                {post.likeCount}
+              </button>
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
 
-      <CommentSection postId={postId} />
+        <CommentSection postId={postId} />
+      </div>
 
       {/* Delete confirm dialog */}
       <ConfirmDialog
