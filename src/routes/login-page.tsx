@@ -2,12 +2,12 @@ import { type FormEvent, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 
 import { useLoginMutation } from "@/api/auth";
+import { useAuth } from "@/auth/auth-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/lib/toast";
-import { tokenStore } from "@/lib/http";
 
 interface LoginLocationState {
   from?: { pathname?: string; search?: string; hash?: string };
@@ -18,6 +18,9 @@ export function LoginPage() {
   const location = useLocation();
   const { toast } = useToast();
   const login = useLoginMutation();
+  // 이미 인증된 경우 판단은 RequireAuth와 동일한 소스(status)를 사용해야
+  // /login ↔ 보호 경로 무한 리다이렉트를 피할 수 있다.
+  const { status } = useAuth();
 
   // RequireAuth가 넘겨준 원래 목적지. 로그인 후 그곳으로 되돌려 보낸다.
   const fromLocation = (location.state as LoginLocationState | null)?.from;
@@ -31,8 +34,9 @@ export function LoginPage() {
     {},
   );
 
-  // 이미 로그인된 경우 원래 목적지(없으면 게시판)로
-  if (tokenStore.getAccess()) return <Navigate to={from} replace />;
+  // /me 검증까지 통과한 경우에만 원래 목적지(없으면 게시판)로 보낸다.
+  // 토큰이 남아있어도 세션이 무효면 로그인 폼을 보여준다.
+  if (status === "authenticated") return <Navigate to={from} replace />;
 
   function validate() {
     const e: typeof errors = {};

@@ -3,18 +3,20 @@ import { Link, Navigate, useNavigate } from "react-router";
 
 import { useCreateUserMutation } from "@/api/users";
 import { useLoginMutation } from "@/api/auth";
+import { useAuth } from "@/auth/auth-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/lib/toast";
-import { tokenStore } from "@/lib/http";
 
 export function RegisterPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const createUser = useCreateUserMutation();
   const login = useLoginMutation();
+  // 로그인 가드와 동일하게 status로 판단한다(스테일 토큰으로 인한 오작동 방지).
+  const { status } = useAuth();
 
   const [form, setForm] = useState({
     email: "",
@@ -24,7 +26,7 @@ export function RegisterPage() {
   });
   const [errors, setErrors] = useState<Partial<typeof form>>({});
 
-  if (tokenStore.getAccess()) return <Navigate to="/posts" replace />;
+  if (status === "authenticated") return <Navigate to="/posts" replace />;
 
   function set(key: keyof typeof form) {
     return (e: React.ChangeEvent<HTMLInputElement>) =>
