@@ -34,50 +34,57 @@ export const routes = [
   },
 
   // ── Protected routes ──────────────────────────────────────
+  // 로그인 필수 영역. RequireAuth가 인증 상태 확인(로딩 표시)과
+  // 미인증 시 from을 기억한 리다이렉트를 담당한다.
   {
     path: "/",
-    element: <RootLayout />,
+    element: <RequireAuth />,
     errorElement: <RouteError />,
     children: [
       {
-        index: true,
-        element: <Navigate to="/posts" replace />,
-      },
-      {
-        path: "posts",
-        children: [
-          { index: true, element: <PostsPage /> },
-          { path: "new", element: <PostCreatePage /> },
-          { path: ":id", element: <PostDetailPage /> },
-          { path: ":id/edit", element: <PostEditPage /> },
-        ],
-      },
-      {
-        path: "profile",
-        element: <ProfilePage />,
-      },
-      {
-        path: "admin",
-        element: <RequireAuth requireAdmin />,
+        element: <RootLayout />,
         children: [
           {
-            element: <AdminLayout />,
+            index: true,
+            element: <Navigate to="/posts" replace />,
+          },
+          {
+            path: "posts",
+            children: [
+              { index: true, element: <PostsPage /> },
+              { path: "new", element: <PostCreatePage /> },
+              { path: ":id", element: <PostDetailPage /> },
+              { path: ":id/edit", element: <PostEditPage /> },
+            ],
+          },
+          {
+            path: "profile",
+            element: <ProfilePage />,
+          },
+          {
+            path: "admin",
+            element: <RequireAuth requireAdmin />,
             children: [
               {
-                index: true,
-                element: <AdminUsersPage />,
-              },
-              {
-                path: "users/:userId",
-                element: <AdminUserDetailPage />,
+                element: <AdminLayout />,
+                children: [
+                  {
+                    index: true,
+                    element: <AdminUsersPage />,
+                  },
+                  {
+                    path: "users/:userId",
+                    element: <AdminUserDetailPage />,
+                  },
+                ],
               },
             ],
           },
+          {
+            path: "*",
+            element: <NotFoundPage />,
+          },
         ],
-      },
-      {
-        path: "*",
-        element: <NotFoundPage />,
       },
     ],
   },

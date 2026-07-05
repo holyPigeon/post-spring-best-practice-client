@@ -1,16 +1,10 @@
 import { FileText, LogOut, Shield, User } from "lucide-react";
-import { Link, Navigate, Outlet, useNavigate } from "react-router";
+import { Link, Outlet, useNavigate } from "react-router";
 
 import { useMeQuery, useLogoutMutation } from "@/api/auth";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/lib/toast";
-import { tokenStore } from "@/lib/http";
-
-/** 비로그인 상태면 /login으로 리다이렉트 */
-function useRequireAuth() {
-  return !tokenStore.getAccess();
-}
 
 export function RootLayout() {
   const navigate = useNavigate();
@@ -18,9 +12,7 @@ export function RootLayout() {
   const logout = useLogoutMutation();
   const { data: me } = useMeQuery();
 
-  const shouldRedirect = useRequireAuth();
-  if (shouldRedirect) return <Navigate to="/login" replace />;
-
+  // 인증 게이팅은 라우트의 RequireAuth가 담당하므로 여기서는 셸만 렌더한다.
   const isAdmin = me?.role === "ADMIN";
 
   function handleLogout() {
@@ -39,8 +31,8 @@ export function RootLayout() {
   return (
     <div className="bg-surface-page text-content-primary min-h-dvh">
       {/* Header */}
-      <header className="border-border-subtle bg-surface/80 sticky top-0 z-40 border-b backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between px-5">
+      <header className="border-border-subtle bg-surface/80 sticky top-0 z-[var(--z-sticky)] border-b backdrop-blur">
+        <div className="mx-auto flex h-16 w-full max-w-4xl items-center justify-between px-5">
           {/* Logo */}
           <Link
             to="/posts"
@@ -92,7 +84,10 @@ export function RootLayout() {
       </header>
 
       {/* Main */}
-      <main id="main-content" className="mx-auto w-full max-w-3xl px-5 py-12">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-4xl px-5 py-10 sm:py-12"
+      >
         <Outlet />
       </main>
 

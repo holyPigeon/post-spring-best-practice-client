@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 
 import { useLoginMutation } from "@/api/auth";
 import { Button } from "@/components/ui/button";
@@ -9,10 +9,21 @@ import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/lib/toast";
 import { tokenStore } from "@/lib/http";
 
+interface LoginLocationState {
+  from?: { pathname?: string; search?: string; hash?: string };
+}
+
 export function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
   const login = useLoginMutation();
+
+  // RequireAuth가 넘겨준 원래 목적지. 로그인 후 그곳으로 되돌려 보낸다.
+  const fromLocation = (location.state as LoginLocationState | null)?.from;
+  const from = fromLocation?.pathname
+    ? `${fromLocation.pathname}${fromLocation.search ?? ""}${fromLocation.hash ?? ""}`
+    : "/posts";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,8 +31,8 @@ export function LoginPage() {
     {},
   );
 
-  // 이미 로그인된 경우 게시판으로
-  if (tokenStore.getAccess()) return <Navigate to="/posts" replace />;
+  // 이미 로그인된 경우 원래 목적지(없으면 게시판)로
+  if (tokenStore.getAccess()) return <Navigate to={from} replace />;
 
   function validate() {
     const e: typeof errors = {};
@@ -42,7 +53,7 @@ export function LoginPage() {
       {
         onSuccess: () => {
           toast("로그인했어요.", "success");
-          void navigate("/posts");
+          void navigate(from, { replace: true });
         },
         onError: (err) => {
           toast(err.message ?? "로그인하지 못했어요.", "error");
