@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import { AppProviders } from "@/providers";
 import { routes } from "@/router";
 
-describe("HomePage", () => {
-  it("renders the workspace dashboard", () => {
+describe("Router", () => {
+  it("redirects guests to the login page", () => {
     const router = createMemoryRouter(routes, { initialEntries: ["/"] });
 
     render(
@@ -15,8 +15,6 @@ describe("HomePage", () => {
       </AppProviders>,
     );
 
-    expect(
-      screen.getByRole("heading", { name: /제품 워크스페이스/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "로그인" })).toBeInTheDocument();
   });
 });

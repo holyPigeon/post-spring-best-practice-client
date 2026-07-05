@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AuthProvider } from "@/auth/auth-provider";
+import { ToastProvider } from "@/lib/toast";
 import { routes } from "@/router";
 
 const meResponse = {
@@ -23,7 +24,9 @@ function renderAt(path: string) {
   return render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <RouterProvider router={router} />
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>,
   );
@@ -88,8 +91,9 @@ describe("LoginPage", () => {
     await user.type(screen.getByLabelText("비밀번호"), "password");
     await user.click(screen.getByRole("button", { name: "로그인" }));
 
+    // 로그인 후에는 게시판(/posts)으로 이동한다.
     expect(
-      await screen.findByRole("heading", { name: /제품 워크스페이스/ }),
+      await screen.findByRole("heading", { name: "게시판" }),
     ).toBeInTheDocument();
   });
 
@@ -119,9 +123,17 @@ describe("LoginPage", () => {
   });
 
   it("shows the not found page for an unknown route", async () => {
+    // 인증된 사용자가 알 수 없는 경로에 접근하면 404 화면을 본다.
+    // (비로그인 상태라면 RequireAuth가 /login으로 리다이렉트한다.)
+    localStorage.setItem("accessToken", "test-token");
+    localStorage.setItem("refreshToken", "test-refresh");
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => jsonResponse({ message: "not found" }, 404)),
+      vi.fn(async (url: string | URL) => {
+        if (String(url).endsWith("/api/auth/me"))
+          return jsonResponse(meResponse);
+        return jsonResponse({ message: "not found" }, 404);
+      }),
     );
 
     renderAt("/no-such-page");
