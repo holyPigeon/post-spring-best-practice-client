@@ -60,8 +60,9 @@ not something to reinvent:
   not raw hex, in new work.
 - **Type:** Plus Jakarta Sans for Latin, with a system fallback covering Korean;
   `letter-spacing: -0.01em`, tight tracking on headings.
-- **Surfaces:** white cards on an `#f9fafb` page, soft `rounded-xl`/`rounded-2xl`
-  radii, hairline `border-subtle` dividers, a single reading column (`max-w-3xl`).
+- **Surfaces:** white panels on an `#f9fafb` page, soft `rounded-xl`/`rounded-2xl`
+  radii, hairline `border-subtle` dividers, a `max-w-4xl` app shell with readable
+  prose constrained to `max-w-prose`.
 
 ## Accessibility & Inclusion
 
