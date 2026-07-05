@@ -16,6 +16,7 @@
   --color-surface: #ffffff;
   --color-surface-page: #f9fafb;
   --color-surface-muted: #f2f4f6;
+  --color-surface-hover: #e8ecef;
   --color-border-subtle: #e5e8eb;
 
   /* Content (text) */
@@ -26,12 +27,27 @@
 
   /* Semantic */
   --color-danger: #f04452;
+  --color-danger-soft: #feebec;
+  --color-danger-muted: #fef1f2;
+  --color-danger-strong: #c0303a;
   --color-success: #00bf40;
+  --color-success-soft: #e6f9ee;
+  --color-success-strong: #0a7c2f;
+  --color-warning-soft: #fff4e5;
+  --color-warning-strong: #ff9500;
+  --color-like: #f04452;
+  --color-like-soft: #feebec;
 }
 
 :root {
-  color: #191f28;
-  background: #f9fafb;
+  --z-dropdown: 1000;
+  --z-sticky: 1100;
+  --z-toast: 1300;
+  --z-modal: 1400;
+  --z-tooltip: 1500;
+
+  color: var(--color-content-primary);
+  background: var(--color-surface-page);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

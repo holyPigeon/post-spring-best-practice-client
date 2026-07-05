@@ -12,7 +12,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         "bg-surface-muted text-content-primary placeholder:text-content-placeholder flex h-14 w-full rounded-xl border border-transparent px-4 text-[15px] transition-colors",
         "focus:bg-surface focus:border-brand-500 focus:outline-none",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        "aria-invalid:border-danger aria-invalid:bg-[#FEF1F2]",
+        "aria-invalid:border-danger aria-invalid:bg-danger-muted",
         className,
       )}
       {...props}

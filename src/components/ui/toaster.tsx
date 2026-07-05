@@ -10,8 +10,8 @@ const icons: Record<ToastType, typeof CheckCircle2> = {
 };
 
 const styles: Record<ToastType, string> = {
-  success: "bg-[#E6F9EE] text-[#0A7C2F]",
-  error: "bg-[#FEEBEC] text-[#C0303A]",
+  success: "bg-success-soft text-success-strong",
+  error: "bg-danger-soft text-danger-strong",
   info: "bg-surface text-content-primary",
 };
 
@@ -30,7 +30,7 @@ export function Toaster() {
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="fixed bottom-6 left-1/2 z-[9999] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col gap-2 sm:right-6 sm:bottom-6 sm:left-auto sm:translate-x-0"
+      className="fixed bottom-6 left-1/2 z-[var(--z-toast)] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col gap-2 sm:right-6 sm:bottom-6 sm:left-auto sm:translate-x-0"
     >
       {toasts.map((t) => {
         const Icon = icons[t.type];

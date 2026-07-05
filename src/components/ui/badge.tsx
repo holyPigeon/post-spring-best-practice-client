@@ -7,9 +7,9 @@ export type BadgeTone = "neutral" | "info" | "success" | "danger";
 
 const variantClasses: Record<BadgeVariant, string> = {
   default: "bg-surface-muted text-content-secondary",
-  success: "bg-[#E6F9EE] text-success",
-  warning: "bg-[#FFF4E5] text-[#FF9500]",
-  error: "bg-[#FEEBEC] text-danger",
+  success: "bg-success-soft text-success",
+  warning: "bg-warning-soft text-warning-strong",
+  error: "bg-danger-soft text-danger",
 };
 
 const toneClasses: Record<BadgeTone, string> = {

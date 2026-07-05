@@ -11,7 +11,8 @@ const buttonVariants = cva(
       variant: {
         primary:
           "bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700",
-        secondary: "bg-surface-muted text-content-primary hover:bg-[#E8ECEF]",
+        secondary:
+          "bg-surface-muted text-content-primary hover:bg-surface-hover",
         ghost:
           "text-content-secondary hover:bg-surface-muted hover:text-content-primary",
         danger: "bg-danger text-white hover:brightness-95",
