@@ -278,8 +278,11 @@ export function useLikePostMutation() {
             : prev,
       );
     },
-    onSettled: () => {
+    onSettled: (_data, _error, variables) => {
       queryClient.invalidateQueries({ queryKey: postKeys.lists() });
+      queryClient.invalidateQueries({
+        queryKey: postKeys.detail(variables.postId),
+      });
     },
   });
 }
