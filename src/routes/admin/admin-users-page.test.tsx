@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AdminUser } from "@/api/admin";
 import { AuthProvider } from "@/auth/auth-provider";
+import { ToastProvider } from "@/lib/toast";
 import { tokenStore } from "@/lib/http";
 import { routes } from "@/router";
 
@@ -27,7 +28,9 @@ function renderAt(path: string) {
   return render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <RouterProvider router={router} />
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>,
   );

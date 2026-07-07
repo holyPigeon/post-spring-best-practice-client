@@ -5,25 +5,27 @@ import { type ButtonHTMLAttributes, forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold tracking-tight transition-colors outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20 disabled:pointer-events-none disabled:opacity-40",
   {
     variants: {
       variant: {
-        primary: "bg-slate-950 text-white hover:bg-slate-800",
+        primary:
+          "bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700",
         secondary:
-          "border border-slate-200 bg-white text-slate-900 hover:bg-slate-50",
-        ghost: "text-slate-700 hover:bg-slate-100 hover:text-slate-950",
-        danger: "bg-red-600 text-white hover:bg-red-700",
+          "bg-surface-muted text-content-primary hover:bg-surface-hover",
+        ghost:
+          "text-content-secondary hover:bg-surface-muted hover:text-content-primary",
+        danger: "bg-danger text-white hover:brightness-95",
       },
       size: {
-        sm: "h-8 px-3 text-xs",
-        md: "h-10 px-4 text-sm",
-        lg: "h-11 px-5 text-sm",
+        sm: "h-9 px-4 text-[13px] rounded-lg",
+        md: "h-12 px-5 text-[15px] rounded-xl",
+        lg: "h-14 px-6 text-[16px] rounded-xl",
       },
     },
     defaultVariants: {
       variant: "primary",
-      size: "md",
+      size: "lg",
     },
   },
 );

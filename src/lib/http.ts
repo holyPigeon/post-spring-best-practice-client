@@ -45,6 +45,20 @@ export const tokenStore = {
   },
 };
 
+/**
+ * 세션이 완전히 만료됐을 때(리프레시 실패) 호출되는 콜백.
+ * localStorage 변경은 React가 구독하지 못하므로, 토큰을 지우는 것만으로는
+ * 화면이 /login으로 넘어가지 않는다. 앱 진입점에서 라우터 이동을 등록한다.
+ */
+type SessionExpiredHandler = () => void;
+let sessionExpiredHandler: SessionExpiredHandler | null = null;
+
+export function setSessionExpiredHandler(
+  handler: SessionExpiredHandler | null,
+): void {
+  sessionExpiredHandler = handler;
+}
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -142,12 +156,19 @@ export async function request<T>(
   });
 
   if (res.status === 401 && auth) {
-    if (!refreshPromise) {
-      refreshPromise = executeRefresh().finally(() => {
-        refreshPromise = null;
-      });
+    try {
+      if (!refreshPromise) {
+        refreshPromise = executeRefresh().finally(() => {
+          refreshPromise = null;
+        });
+      }
+      await refreshPromise;
+    } catch (err) {
+      // 리프레시까지 실패 = 세션 완전 만료. 토큰은 executeRefresh에서 이미
+      // 정리됐고, 여기서 로그인 화면으로 강제 이동시킨다.
+      sessionExpiredHandler?.();
+      throw err;
     }
-    await refreshPromise;
 
     const retryHeaders = buildHeaders(auth);
     return executeRequest<T>(path, method, retryHeaders, body);
