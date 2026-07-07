@@ -1,7 +1,8 @@
 import { FileText, LogOut, Shield, User } from "lucide-react";
 import { Link, Outlet, useNavigate } from "react-router";
 
-import { useMeQuery, useLogoutMutation } from "@/api/auth";
+import { useLogoutMutation } from "@/api/auth";
+import { useAuth } from "@/auth/auth-context";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/lib/toast";
@@ -10,7 +11,7 @@ export function RootLayout() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const logout = useLogoutMutation();
-  const { data: me } = useMeQuery();
+  const { user: me } = useAuth();
 
   // 인증 게이팅은 라우트의 RequireAuth가 담당하므로 여기서는 셸만 렌더한다.
   const isAdmin = me?.role === "ADMIN";

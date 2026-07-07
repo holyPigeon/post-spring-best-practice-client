@@ -7,7 +7,7 @@ import {
   useLikePostMutation,
   usePostQuery,
 } from "@/api/posts";
-import { useMeQuery } from "@/api/auth";
+import { useAuth } from "@/auth/auth-context";
 import { CommentSection } from "@/routes/posts/comment-section";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -32,7 +32,7 @@ export function PostDetailPage() {
   const { toast } = useToast();
 
   const { data: post, isPending, isError, error } = usePostQuery(postId);
-  const { data: me } = useMeQuery();
+  const { user: me } = useAuth();
   const deletePost = useDeletePostMutation();
   const likePost = useLikePostMutation();
 

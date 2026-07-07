@@ -8,7 +8,7 @@ import {
   useUpdateCommentMutation,
   type Comment,
 } from "@/api/comments";
-import { useMeQuery } from "@/api/auth";
+import { useAuth } from "@/auth/auth-context";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -37,7 +37,7 @@ export function CommentSection({ postId }: { postId: number }) {
     error,
     refetch,
   } = useCommentsQuery(postId);
-  const { data: me } = useMeQuery();
+  const { user: me } = useAuth();
   const createComment = useCreateCommentMutation();
   const updateComment = useUpdateCommentMutation();
   const deleteComment = useDeleteCommentMutation();

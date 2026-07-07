@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 
 import { request, tokenStore } from "@/lib/http";
 
@@ -62,14 +62,8 @@ export async function getMe(): Promise<MeResponse> {
 // ── React Query 훅 ────────────────────────────────────────────
 // AuthProvider는 tokenStore를 구독하므로, 아래 훅이 login/logout으로
 // 토큰을 갱신하면 인증 컨텍스트도 자동으로 동기화된다.
-
-export function useMeQuery() {
-  return useQuery({
-    queryKey: authKeys.me,
-    queryFn: getMe,
-    enabled: !!tokenStore.getAccess(),
-  });
-}
+// 현재 사용자 정보는 AuthProvider가 authKeys.me의 단일 소스이므로
+// 컴포넌트에서는 useMeQuery 대신 useAuth().user를 사용한다.
 
 export function useLoginMutation() {
   return useMutation({ mutationFn: login });

@@ -1,7 +1,7 @@
 import { KeyRound, Pencil, User } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
-import { useMeQuery } from "@/api/auth";
+import { useAuth } from "@/auth/auth-context";
 import {
   useUpdatePasswordMutation,
   useUpdateProfileMutation,
@@ -14,7 +14,8 @@ import { useToast } from "@/lib/toast";
 
 export function ProfilePage() {
   const { toast } = useToast();
-  const { data: me, isPending } = useMeQuery();
+  const { user: me, status } = useAuth();
+  const isPending = status === "loading";
 
   const updateProfile = useUpdateProfileMutation();
   const updatePassword = useUpdatePasswordMutation();
